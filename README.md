@@ -1,0 +1,146 @@
+# Leaf Disease Classification using TLMViT vs VGG19 Baseline
+
+[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-blue.svg)](https://www.python.org/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15+-orange.svg)](https://tensorflow.org/)
+[![Dataset](https://img.shields.io/badge/Dataset-PlantVillage-brightgreen.svg)](https://www.kaggle.com/datasets/emmarex/plantdisease)
+
+Proyek klasifikasi penyakit daun tanaman berbasis deep learning pada dataset **PlantVillage** (15 kelas: Tomat, Kentang, dan Paprika). 
+
+Repositori ini membandingkan arsitektur **Transfer Learning Vision Transformer (TLMViT)** dengan **Baseline CNN (VGG19 Frozen + Dense Classifier)**, serta menyediakan antarmuka web lokal untuk pengujian inferensi model.
+
+---
+
+## 📌 Ringkasan Metode
+
+1. **Feature Extraction (VGG19 Frozen):**  
+   Fitur visual representatif dengan ukuran shape `(8, 8, 512)` diekstrak sekali menggunakan backbone VGG19 (pre-trained ImageNet) dan disimpan dalam cache disk (`fitur_cache/`) untuk mempercepat proses training.
+2. **Model Baseline:**  
+   Fitur VGG19 $\rightarrow$ `Flatten` $\rightarrow$ `Dense (1024, ReLU)` $\rightarrow$ `Dropout(0.3)` $\rightarrow$ `Dense (512, ReLU)` $\rightarrow$ `Dropout(0.3)` $\rightarrow$ `Dense (15, Softmax)`.
+3. **Model TLMViT (Transfer Learning Vision Transformer):**  
+   Fitur VGG19 $\rightarrow$ Patch Grid 2×2 (4 patches) $\rightarrow$ Linear Projection (`dim=64`) $\rightarrow$ Learnable CLS Token & Position Embedding $\rightarrow$ 8 Blok Transformer Encoder (Multi-Head Attention 4 heads, GELU MLP) $\rightarrow$ Layer Normalization $\rightarrow$ Flatten & Dropout $\rightarrow$ MLP Classifier $\rightarrow$ Softmax.
+
+---
+
+## 📊 Hasil Evaluasi & Perbandingan
+
+Evaluasi pada data uji (*test set* 2.064 gambar, stratified split 80% train, 10% val, 10% test):
+
+| Model | Val Acc (Best) | Test Acc | Test Loss | Parameter Classifier |
+|---|:---:|:---:|:---:|:---:|
+| **TLMViT (VGG19 + ViT)** | 0.9637 | 0.9559 | 0.3031 | **~2,05 Juta** |
+| **Baseline (VGG19)** | 0.9729 | 0.9569 | 0.2081 | ~34,08 Juta |
+
+> **Catatan Analisis:** Arsitektur TLMViT menghasilkan akurasi uji yang sangat bersaing (~95.59%) dengan efisiensi parameter classifier **~16× lebih kecil** dibanding model baseline (2.05M vs 34.08M parameter).
+
+Grafik kurva training dan confusion matrix lengkap dapat dilihat pada folder:
+- `hasil_fast_tlmvit/`
+- `hasil_fast_baseline/`
+
+---
+
+## 🌿 15 Kelas Penyakit (PlantVillage)
+
+1. `Pepper__bell___Bacterial_spot`
+2. `Pepper__bell___healthy`
+3. `Potato___Early_blight`
+4. `Potato___Late_blight`
+5. `Potato___healthy`
+6. `Tomato_Bacterial_spot`
+7. `Tomato_Early_blight`
+8. `Tomato_Late_blight`
+9. `Tomato_Leaf_Mold`
+10. `Tomato_Septoria_leaf_spot`
+11. `Tomato_Spider_mites_Two_spotted_spider_mite`
+12. `Tomato__Target_Spot`
+13. `Tomato__Tomato_YellowLeaf__Curl_Virus`
+14. `Tomato__Tomato_mosaic_virus`
+15. `Tomato_healthy`
+
+---
+
+## 🚀 Panduan Penggunaan
+
+### 1. Prasyarat & Lingkungan
+
+Disarankan menggunakan Python 3.10 / 3.11 atau lingkungan **WSL (Ubuntu)** jika menggunakan akselerasi GPU.
+
+Clone repositori:
+```bash
+git clone https://github.com/dariusatera/leaf-disease-tlmvit.git
+cd leaf-disease-tlmvit
+```
+
+Install dependensi:
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+### 2. Melatih Model (Training)
+
+Jalankan script `tlmvit_fast.py` untuk mengekstrak fitur dan melatih kedua model (TLMViT & Baseline):
+
+```bash
+# Melatih penuh 25 epoch
+python tlmvit_fast.py --epochs 25
+
+# Opsi tes cepat
+python tlmvit_fast.py --epochs 2
+```
+
+Argumen tambahan yang tersedia:
+- `--data-dir`: Path folder dataset PlantVillage.
+- `--cache-dir`: Path penyimpanan cache fitur (default: `fitur_cache`).
+- `--batch-size`: Ukuran batch data latih (default: `32`).
+- `--lr`: Learning rate optimizer Adam (default: `3e-4`).
+
+---
+
+### 3. Menjalankan Aplikasi Web (Inference)
+
+Aplikasi berbasis web bawaan Python standard library (tanpa perlu framework tambahan):
+
+```bash
+python app.py
+```
+
+Buka browser dan kunjungi:
+```
+http://localhost:7860
+```
+
+**Fitur Aplikasi:**
+- Drag and drop foto daun yang ingin dianalisis.
+- Pilihan mode prediksi: **Baseline**, **TLMViT**, atau **Bandingkan kedua model** secara berdampingan.
+- Visualisasi persentase probabilitas Top-5 kelas tertinggi.
+
+---
+
+## 📁 Struktur Direktori
+
+```
+leaf-disease-tlmvit/
+├── PlantVillage/                  # Folder dataset (diabaikan dari git)
+├── fitur_cache/                   # Cache ekstraksi fitur VGG19 (diabaikan dari git)
+├── hasil_fast_baseline/
+│   ├── confusion_matrix.png       # Matriks kebingungan model baseline
+│   ├── kurva_training.png         # Kurva akurasi & loss baseline
+│   └── laporan_klasifikasi.txt    # Precision, recall, f1-score baseline
+├── hasil_fast_tlmvit/
+│   ├── confusion_matrix.png       # Matriks kebingungan model TLMViT
+│   ├── kurva_training.png         # Kurva akurasi & loss TLMViT
+│   └── laporan_klasifikasi.txt    # Precision, recall, f1-score TLMViT
+├── app.py                         # Aplikasi web inferensi lokal
+├── tlmvit_fast.py                 # Script ekstraksi fitur, training & evaluasi
+├── perbandingan_akhir.txt         # Ringkasan metrik akhir kedua model
+├── requirements.txt               # Daftar dependensi Python
+├── .gitignore                     # Aturan ignore file besar/cache
+└── README.md                      # Dokumentasi proyek
+```
+
+---
+
+## 👤 Penulis
+
+- **dariusatera** - Universitas Negeri Surabaya (UNESA)

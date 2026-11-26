@@ -1,0 +1,24 @@
+# Virtual Environment
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Dataset (ukuran besar, tidak di-push ke GitHub)
+PlantVillage/
+
+# Cache ekstraksi fitur VGG19 (file .npy ~2.3 GB)
+fitur_cache/
+
+# Bobot model hasil training (file .h5 > 100 MB melebihi batas GitHub)
+*.weights.h5
+*.h5
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
