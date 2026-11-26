@@ -3,10 +3,22 @@
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-blue.svg)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15+-orange.svg)](https://tensorflow.org/)
 [![Dataset](https://img.shields.io/badge/Dataset-PlantVillage-brightgreen.svg)](https://www.kaggle.com/datasets/emmarex/plantdisease)
+[![Paper Reference](https://img.shields.io/badge/Paper-ResearchGate-00CCBB.svg)](https://www.researchgate.net/publication/370565752_A_Deep_Features_extraction_model_based_on_the_Transfer_learning_model_and_vision_transformer_TLMViT_for_Plant_Disease_Classification)
 
 Proyek klasifikasi penyakit daun tanaman berbasis deep learning pada dataset **PlantVillage** (15 kelas: Tomat, Kentang, dan Paprika). 
 
-Repositori ini membandingkan arsitektur **Transfer Learning Vision Transformer (TLMViT)** dengan **Baseline CNN (VGG19 Frozen + Dense Classifier)**, serta menyediakan antarmuka web lokal untuk pengujian inferensi model.
+Repositori ini mereplikasi dan membandingkan arsitektur **Transfer Learning Vision Transformer (TLMViT)** dengan **Baseline CNN (VGG19 Frozen + Dense Classifier)**, serta menyediakan antarmuka web lokal untuk pengujian inferensi model secara langsung.
+
+---
+
+## 📖 Referensi Jurnal Utama
+
+Arsitektur model pada proyek ini mengacu pada penelitian:
+
+> **Judul:** *A Deep Features extraction model based on the Transfer learning model and vision transformer (TLMViT) for Plant Disease Classification*  
+> **Link Publikasi:** [ResearchGate Publication (2023)](https://www.researchgate.net/publication/370565752_A_Deep_Features_extraction_model_based_on_the_Transfer_learning_model_and_vision_transformer_TLMViT_for_Plant_Disease_Classification)
+
+Jurnal tersebut mengusulkan integrasi kekuatan ekstraksi fitur lokal dari CNN (*Transfer Learning* via VGG19) dengan kemampuan pemodelan relasi spasial global dari *Vision Transformer* (ViT) untuk klasifikasi penyakit daun tanaman.
 
 ---
 
@@ -14,10 +26,12 @@ Repositori ini membandingkan arsitektur **Transfer Learning Vision Transformer (
 
 1. **Feature Extraction (VGG19 Frozen):**  
    Fitur visual representatif dengan ukuran shape `(8, 8, 512)` diekstrak sekali menggunakan backbone VGG19 (pre-trained ImageNet) dan disimpan dalam cache disk (`fitur_cache/`) untuk mempercepat proses training.
-2. **Model Baseline:**  
+2. **Augmentasi Data:**  
+   Sesuai prinsip pada jurnal acuan, data latih digandakan (1 salinan asli + 1 salinan hasil augmentasi berupa flip horizontal/vertikal, rotasi, translasi, dan zoom).
+3. **Model Baseline:**  
    Fitur VGG19 $\rightarrow$ `Flatten` $\rightarrow$ `Dense (1024, ReLU)` $\rightarrow$ `Dropout(0.3)` $\rightarrow$ `Dense (512, ReLU)` $\rightarrow$ `Dropout(0.3)` $\rightarrow$ `Dense (15, Softmax)`.
-3. **Model TLMViT (Transfer Learning Vision Transformer):**  
-   Fitur VGG19 $\rightarrow$ Patch Grid 2×2 (4 patches) $\rightarrow$ Linear Projection (`dim=64`) $\rightarrow$ Learnable CLS Token & Position Embedding $\rightarrow$ 8 Blok Transformer Encoder (Multi-Head Attention 4 heads, GELU MLP) $\rightarrow$ Layer Normalization $\rightarrow$ Flatten & Dropout $\rightarrow$ MLP Classifier $\rightarrow$ Softmax.
+4. **Model TLMViT (Transfer Learning Vision Transformer):**  
+   Fitur VGG19 $\rightarrow$ Patch Grid 2×2 (4 patches) $\rightarrow$ Linear Projection (`dim=64`) $\rightarrow$ Learnable CLS Token & Position Embedding $\rightarrow$ 8 Blok Transformer Encoder (Multi-Head Attention 4 heads, GELU MLP `[128, 64]`) $\rightarrow$ Layer Normalization $\rightarrow$ Flatten & Dropout $\rightarrow$ Classifier MLP `[1024, 512]` $\rightarrow$ Softmax (15 kelas).
 
 ---
 
@@ -137,6 +151,19 @@ leaf-disease-tlmvit/
 ├── requirements.txt               # Daftar dependensi Python
 ├── .gitignore                     # Aturan ignore file besar/cache
 └── README.md                      # Dokumentasi proyek
+```
+
+---
+
+## 📚 Sitasi / Referensi
+
+```bibtex
+@article{tlmvit2023plant,
+  title={A Deep Features extraction model based on the Transfer learning model and vision transformer (TLMViT) for Plant Disease Classification},
+  author={ResearchGate Publication},
+  year={2023},
+  url={https://www.researchgate.net/publication/370565752_A_Deep_Features_extraction_model_based_on_the_Transfer_learning_model_and_vision_transformer_TLMViT_for_Plant_Disease_Classification}
+}
 ```
 
 ---
