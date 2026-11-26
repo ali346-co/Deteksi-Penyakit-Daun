@@ -44,7 +44,10 @@ Evaluasi pada data uji (*test set* 2.064 gambar, stratified split 80% train, 10%
 | **TLMViT (VGG19 + ViT)** | 0.9637 | 0.9559 | 0.3031 | **~2,05 Juta** |
 | **Baseline (VGG19)** | 0.9729 | 0.9569 | 0.2081 | ~34,08 Juta |
 
-> **Catatan Analisis:** Arsitektur TLMViT menghasilkan akurasi uji yang sangat bersaing (~95.59%) dengan efisiensi parameter classifier **~16× lebih kecil** dibanding model baseline (2.05M vs 34.08M parameter).
+> **Catatan Analisis & Efisiensi Hardware:**
+> - Arsitektur TLMViT menghasilkan akurasi uji yang sangat tinggi dan bersaing (**95.59%**) dengan efisiensi parameter classifier **~16× lebih kecil** dibanding model baseline (2.05M vs 34.08M parameter).
+> - Eksperimen ini dilatih secara mandiri pada laptop komersial **Axioo Pongo 725 Gen 1** (Intel Core i7-12650H, GPU NVIDIA RTX 2050 4GB VRAM) di lingkungan WSL2 (Ubuntu).
+> - Untuk menyiasati batasan VRAM GPU 4GB agar tidak mengalami *CUDA Out-of-Memory (OOM)*, diterapkan teknik **pre-extracted feature caching** (`float16` dengan `np.load(..., mmap_mode="r")`). Pendekatan rekayasa ini membuktikan bahwa arsitektur hibrida Vision Transformer dapat dilatih secara cepat dan stabil pada perangkat *consumer-grade*, serta sangat prospektif untuk diimplementasikan pada perangkat komputasi tepi (*edge devices*).
 
 Grafik kurva training dan confusion matrix lengkap dapat dilihat pada folder:
 - `hasil_fast_tlmvit/`
